@@ -1,34 +1,48 @@
-![Datoso](https://github.com/laromicas/datoso/blob/master/bearlogo.png)
+![Datoso](https://github.com/laromicas/datoso/blob/master/bearlogo.png?raw=true)
 
 # Datoso Seed Pleasuredome
 
-Datoso is a WIP Python command line tool to download and organize your Dat Roms.
-As today the tool supports dat-omatic, redump, and translated-english dats.
-It merges all the dats in a tree folder structure thought to use with Emulators rather than dats.
-The dat file format must be compatible with [ROMVault](https://www.romvault.com/).
+[Datoso](https://github.com/laromicas/datoso) is a Python command line tool that downloads DAT files and organizes
+them into a [ROMVault](https://www.romvault.com/)-compatible DatRoot.
+This seed adds the [PleasureDome](https://pleasuredome.github.io/pleasuredome/) DAT sets.
 
-PleasureDome is a group that gathers dats for MAME, HBMAME and fruit machines.
+## What it fetches
+
+The sets published on pleasuredome.github.io, picked with `-do/--download` (config `PLEASUREDOME.download`, default
+`mame,hbmame,fruitmachines`):
+
+| Set | DatRoot |
+|---|---|
+| `mame` | `Arcade/MAME/…` (ROMs, CHDs, Software Lists, EXTRAs) |
+| `hbmame` | `Arcade/HBMAME/…` |
+| `fruitmachines` | fruit machines (XML and ClrMamePro DATs) |
+| `demul`, `pinmame`, `raine`, `kawaks` | `Arcade/Demul/…`, `Arcade/PinMAME/…`, `Arcade/Raine/…`, `Arcade/Kawaks/…` |
+| `pinball` | Future Pinball / Visual Pinball |
+| `fbneo` | `Emulators/FinalBurnNeo/roms/<system>`, the same folders as the fbneo seed |
+
+**FinalBurn Neo:** `--fbneo-set release` (default) or `debug` picks the release DATs or the newer debug build's. If
+you also use [datoso_seed_fbneo](https://github.com/laromicas/datoso_seed_fbneo), enable only one source; from most to
+least complete: the FBNeo emulator (`datoso fbneo --source finalburnneo`), libretro (`--source libretro`), pleasuredome.
 
 ## Installation
 
-Datoso requires python 3.11+.
+Requires Python 3.11+. Use pip (a virtual environment is recommended):
 
-Use pip (recommended to use a virtual environment):
-If you only need this plugin you can install it directly
-
-``` bash
-pip install datoso_seed_pleasuredome
-
+```bash
+pip install datoso-seed-pleasuredome
+pip install "datoso[pleasuredome]"   # same, through datoso's extras
 ```
 
 ## Usage
 
-Check [Datoso](https://github.com/laromicas/datoso) for usage.
+```bash
+datoso pleasuredome --fetch --process            # or -f -p
+datoso pleasuredome -f -p -do mame,demul,pinmame  # pick the sets for this run
+datoso pleasuredome -h                           # every option
+```
 
-
-## TODO
-
--   Tests
+Options apply to that run; make one permanent with e.g. `datoso config --set PLEASUREDOME.download mame,demul`.
+See [Datoso](https://github.com/laromicas/datoso) for configuration and the other commands.
 
 ## Contributing
 

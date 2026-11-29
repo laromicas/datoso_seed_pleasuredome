@@ -10,7 +10,7 @@ from enum import Enum
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import ClassVar
-from urllib.parse import urljoin
+from urllib.parse import unquote, urljoin
 
 import dateutil.parser
 from datoso.configuration import config
@@ -19,6 +19,8 @@ from datoso.helpers.download import DownloadProgress, downloader
 from datoso.helpers.file_utils import move_path
 
 from datoso_seed_pleasuredome import __prefix__
+
+logger = logging.getLogger(__name__)
 
 # ruff: noqa: ERA001
 
@@ -42,6 +44,23 @@ class MyHTMLParser(HTMLParser):
                 href = taga['href']
                 if href.endswith('.zip'):
                     self.dats.append(urljoin(self.rootpath, href).replace(' ', '%20'))
+
+
+def link_name(link: str) -> str:
+    """File name of a download link, unquoted."""
+    return unquote(Path(link).name)
+
+
+def fbneo_links(link: str) -> bool:
+    """Keep the 'ROMs (split)' DATs of the configured FBNeo set (PLEASUREDOME.fbneo_set: release or debug)."""
+    name = link_name(link)
+    debug = (config.get('PLEASUREDOME', 'fbneo_set') or 'release') == 'debug'
+    return name.endswith('ROMs (split).zip') and ('debug' in name) == debug  # 'debug.zip' is the emulator itself
+
+
+def no_dir2dat(link: str) -> bool:
+    """Skip dir2dat DATs."""
+    return 'dir2dat' not in link_name(link)
 
 
 class PDSET(Enum):
@@ -76,10 +95,18 @@ class PDSET(Enum):
     Demul: ClassVar = {
         'url': 'https://pleasuredome.github.io/pleasuredome/nonmame/demul/index.html',
         'configVar': 'demul',
+        'links': no_dir2dat,
+        'actions': [
+            'extract_fruit_dats',
+        ],
     }
     FinalBurnNeo: ClassVar = {
         'url': 'https://pleasuredome.github.io/pleasuredome/nonmame/fbneo/index.html',
         'configVar': 'fbneo',
+        'links': fbneo_links,
+        'actions': [
+            'extract_fruit_dats',
+        ],
     }
     Kawaks: ClassVar = {
         'url': 'https://pleasuredome.github.io/pleasuredome/nonmame/kawaks/index.html',
@@ -98,6 +125,9 @@ class PDSET(Enum):
     PinMAME: ClassVar = {
         'url': 'https://pleasuredome.github.io/pleasuredome/nonmame/pinmame/index.html',
         'configVar': 'pinmame',
+        'actions': [
+            'extract_fruit_dats',
+        ],
     }
     Raine: ClassVar = {
         'url': 'https://pleasuredome.github.io/pleasuredome/nonmame/raine/index.html',
@@ -116,7 +146,7 @@ class PleasureDomeHelper:
 
     def get_dat_links(self, name: str, mame_url: str) -> list:
         """Get DAT links from Pleasuredome."""
-        print(f'Fetching {name} DAT files')
+        logger.info('Fetching %s DAT files', name)
         if not mame_url.startswith(('http', 'https')):
             msg = 'Invalid URL'
             raise ValueError(msg)
@@ -187,7 +217,7 @@ class PleasureDomeHelper:
                     # filepath.unlink()
                     self.backup_file(self.folder_helper.backup /name, filepath)
                 except zipfile.BadZipFile:
-                    logging.exception('Error extracting %s', filename)
+                    logger.exception('Error extracting %s', filename)
             else:
                 try:
                     with zipfile.ZipFile(filepath, 'r') as zip_ref:
@@ -195,19 +225,20 @@ class PleasureDomeHelper:
                     # filepath.unlink()
                     self.backup_file(self.folder_helper.backup /name, filepath)
                 except zipfile.BadZipFile:
-                    logging.exception('Error extracting %s', filename)
+                    logger.exception('Error extracting %s', filename)
 
     def download_dats(self) -> None:
         """Download DAT files."""
-        sets_to_download = config.get('PLEASUREDOME', 'download', fallback='mame,hbmame,fruitmachines').split(',')
+        sets_to_download = selected_sets()
         for pdset in PDSET:
-            if pdset.name.lower() not in sets_to_download:
+            if pdset.value['configVar'] not in sets_to_download:
                 continue
             name = pdset.name
             url = pdset.value['url']
-            links = self.get_dat_links(name, url)
+            keep = pdset.value.get('links')
+            links = [link for link in self.get_dat_links(name, url) if keep is None or keep(link)]
 
-            print(f'Downloading {name} DAT files')
+            logger.info('Downloading %s DAT files', name)
             with DownloadProgress(total=len(links), description=f'{name}: {len(links)} DAT file(s)') as progress, \
                     ThreadPoolExecutor(max_workers=10) as executor:
                 futures = [
@@ -221,6 +252,12 @@ class PleasureDomeHelper:
             for action in pdset.value.get('actions', []):
                 func = getattr(self, action)
                 func(name, files)
+
+
+def selected_sets() -> list[str]:
+    """The sets in PLEASUREDOME.download (their configVar names, e.g. 'fbneo')."""
+    value = config.get('PLEASUREDOME', 'download') or 'mame,hbmame,fruitmachines'
+    return [item.strip() for item in value.split(',') if item.strip()]
 
 
 def fetch() -> None:

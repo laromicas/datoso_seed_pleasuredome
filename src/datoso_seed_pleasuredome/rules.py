@@ -1,7 +1,33 @@
 """Rules for the PleasureDome seed."""
-from datoso_seed_pleasuredome.dats import FruitMachinesClrMameDat, FruitMachinesXMLDat, HomeBrewMameDat, MameDat
+from datoso_seed_pleasuredome.dats import (
+    DemulDat,
+    FruitMachinesClrMameDat,
+    FruitMachinesXMLDat,
+    HomeBrewMameDat,
+    MameDat,
+    PinMameDat,
+)
 
 rules = [
+    {
+        'name': 'PleasureDome PinMAME DATs',
+        '_class': PinMameDat,
+        'seed': 'pleasuredome',
+        'priority': 70,
+        'rules': [
+            {'key': 'name', 'operator': 'starts_with', 'value': 'PinMAME'},
+            {'key': 'author', 'operator': 'eq', 'value': 'Pleasuredome'},
+        ],
+    },
+    {
+        'name': 'PleasureDome Demul DATs',
+        '_class': DemulDat,
+        'seed': 'pleasuredome',
+        'priority': 50,
+        'rules': [
+            {'key': 'name', 'operator': 'starts_with', 'value': 'Demul '},
+        ],
+    },
     {
         'name': 'PleasureDome DATs',
         '_class': HomeBrewMameDat,
