@@ -3,7 +3,14 @@ import pytest
 from datoso.configuration import config
 from datoso.seeds.unknown_seed import detect_from_rules
 from datoso_seed_pleasuredome import fetch
-from datoso_seed_pleasuredome.dats import DemulDat, FinalBurnNeoDat, MameDat, PinMameDat
+from datoso_seed_pleasuredome.dats import (
+    DemulDat,
+    FinalBurnNeoDat,
+    FruitMachinesClrMameDat,
+    FruitMachinesXMLDat,
+    MameDat,
+    PinMameDat,
+)
 from datoso_seed_pleasuredome.rules import get_rules
 
 BASE = 'https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame'
@@ -83,3 +90,18 @@ def test_import_rules_tell_pinmame_from_mame(tmp_path):
     assert detect_from_rules(pinmame, rules)[1] is PinMameDat
     assert detect_from_rules(mame, rules)[1] is MameDat
     assert detect_from_rules(demul, rules)[1] is DemulDat
+
+
+def test_fruit_xml_dats_are_named_after_their_file(tmp_path):
+    path = write(tmp_path, 'Fruit Machine Layouts - Amber (20141207).dat', {
+        'name': 'Amber', 'description': 'Amber', 'version': '20141207', 'author': 'Pleasuredome'})
+    info = parsed(FruitMachinesXMLDat, path)
+    assert info['name'] == 'Fruit Machine Layouts - Amber'
+    assert (info['path'], info['date']) == ('Arcade/Fruit/Fruit Machine Layouts - Amber/Layouts', '20141207')
+
+
+def test_fruit_clrmamepro_names_are_unchanged(tmp_path):
+    path = tmp_path / 'Fruit Machine Snapshots - Amber (20141207).dat'
+    path.write_text('clrmamepro (\n\tname "Fruit Machine Snapshots - Amber"\n\tdescription "x"\n)\n\n'
+                    'game (\n\tname "g"\n\trom ( name "r.jpg" size 1 crc 00000000 )\n)\n')
+    assert parsed(FruitMachinesClrMameDat, path)['name'] == 'Fruit Machine Snapshots - Amber'

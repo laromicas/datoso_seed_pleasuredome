@@ -230,8 +230,21 @@ def fruit_machine_factory(file_name: str) -> DatFile | None:
     return None
 
 
+FRUIT_DATE = re.compile(r'\s*\(\d{8}\)$')
+
+
+def fruit_name(file: str | Path) -> str:
+    """Name of a Fruit Machines DAT: its file name without the date (XML headers only say `Amber`, `MFME`, …)."""
+    return FRUIT_DATE.sub('', Path(file).stem)
+
+
 class FruitMachinesXMLDat(XMLDatFile):
     """Fruit Machines Dat class."""
+
+    def load(self, *, load_games: bool = False) -> None:
+        """Load the dat file, named after its file."""
+        super().load(load_games=load_games)
+        self.name = fruit_name(self.file)
 
     def load_metadata_file(self) -> dict:
         """Load the metadata file."""
@@ -271,6 +284,11 @@ class FruitMachinesClrMameDat(ClrMameProDatFile):
     """Fruit Machines Dat class."""
 
     seed: str = 'pleasuredome'
+
+    def load(self, *, load_games: bool = False) -> None:
+        """Load the dat file, named after its file."""
+        super().load(load_games=load_games)
+        self.name = fruit_name(self.file)
 
     def load_metadata_file(self) -> dict:
         """Load the metadata file."""
