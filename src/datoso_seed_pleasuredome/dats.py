@@ -7,6 +7,8 @@ from pathlib import Path
 from datoso.configuration import config
 from datoso.repositories.dat_file import ClrMameProDatFile, DatFile, DirMultiDatFile, XMLDatFile
 
+logger = logging.getLogger(__name__)
+
 # pylint: disable=attribute-defined-outside-init,unsupported-membership-test
 
 
@@ -85,9 +87,8 @@ class MameDat(XMLDatFile):
             try:
                 self.name = remove_extra_spaces(self.name.replace(self.version, ''))
             except TypeError:
-                print(self.name)
-                print(self.version)
-                print(self.__dict__['header'])
+                logger.debug('Cannot strip the version: name %r, version %r, header %r', self.name, self.version,
+                             self.__dict__['header'])
                 raise
         if 'dir2dat' in file_name and 'dir2dat' not in self.name:
             self.name = f'{self.name} (dir2dat)'
@@ -167,6 +168,57 @@ class KawaksDat(MameDat):
         self.company = 'Kawaks'
 
 
+PLACEHOLDER = re.compile(r'^-insert .*-$')
+DEMUL_VERSION = re.compile(r'(\d+\.\d+)_(\d{2})(\d{2})(\d{2})')
+
+
+class DemulDat(MameDat):
+    """Demul Dat class; its header fields are '-insert …-' placeholders, the version and date are in the file name."""
+
+    def initial_parse(self) -> list:
+        # pylint: disable=R0801
+        """Parse the dat file."""
+        for key, value in list(self.header.items()):
+            if isinstance(value, str) and PLACEHOLDER.match(value):
+                del self.header[key]
+        if match := DEMUL_VERSION.search(Path(self.file).stem):
+            version, year, month, day = match.groups()
+            self.header['version'] = f'{version}_{year}{month}{day}'
+            self.date = f'20{year}-{month}-{day}'
+        else:
+            self.date = None
+        super().initial_parse()
+        self.company = 'Demul'
+        return [self.prefix, self.company, self.system, self.suffix, self.get_date()]
+
+
+class PinMameDat(MameDat):
+    """PinMAME Dat class."""
+
+    def initial_parse(self) -> list:
+        # pylint: disable=R0801
+        """Parse the dat file."""
+        super().initial_parse()
+        self.company = 'PinMAME'
+        return [self.prefix, self.company, self.system, self.suffix, self.get_date()]
+
+
+class FinalBurnNeoDat(XMLDatFile):
+    """FinalBurn Neo Dat class: same destination as the fbneo seed (Emulators/FinalBurnNeo/roms/<system>)."""
+
+    seed: str = 'pleasuredome'
+
+    def initial_parse(self) -> list:
+        # pylint: disable=R0801
+        """Parse the dat file; the file name is FBNeo's short system name (arcade.dat, coleco.dat, …)."""
+        self.prefix = 'Emulators'
+        self.company = 'FinalBurnNeo/roms'
+        self.system = Path(self.file).stem
+        self.suffix = ''
+        self.date = ''
+        return [self.prefix, self.company, self.system, self.suffix, self.date]
+
+
 def fruit_machine_factory(file_name: str) -> DatFile | None:
     """Fruit Dat factory."""
     dat_class = DatFile.class_from_file(file_name)
@@ -174,12 +226,25 @@ def fruit_machine_factory(file_name: str) -> DatFile | None:
         return FruitMachinesXMLDat
     if dat_class == ClrMameProDatFile:
         return FruitMachinesClrMameDat
-    logging.error('Unknown Fruit Machine Dat file: %s', file_name)
+    logger.error('Unknown Fruit Machine Dat file: %s', file_name)
     return None
+
+
+FRUIT_DATE = re.compile(r'\s*\(\d{8}\)$')
+
+
+def fruit_name(file: str | Path) -> str:
+    """Name of a Fruit Machines DAT: its file name without the date (XML headers only say `Amber`, `MFME`, …)."""
+    return FRUIT_DATE.sub('', Path(file).stem)
 
 
 class FruitMachinesXMLDat(XMLDatFile):
     """Fruit Machines Dat class."""
+
+    def load(self, *, load_games: bool = False) -> None:
+        """Load the dat file, named after its file."""
+        super().load(load_games=load_games)
+        self.name = fruit_name(self.file)
 
     def load_metadata_file(self) -> dict:
         """Load the metadata file."""
@@ -219,6 +284,11 @@ class FruitMachinesClrMameDat(ClrMameProDatFile):
     """Fruit Machines Dat class."""
 
     seed: str = 'pleasuredome'
+
+    def load(self, *, load_games: bool = False) -> None:
+        """Load the dat file, named after its file."""
+        super().load(load_games=load_games)
+        self.name = fruit_name(self.file)
 
     def load_metadata_file(self) -> dict:
         """Load the metadata file."""

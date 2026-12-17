@@ -1,7 +1,10 @@
 """Actions for the pleasuredome seed."""
 from datoso_seed_pleasuredome.dats import (
+    DemulDat,
+    FinalBurnNeoDat,
     KawaksDat,
     PinballDat,
+    PinMameDat,
     RaineDat,
     fruit_machine_factory,
     hbmame_dat_factory,
@@ -70,6 +73,56 @@ actions = {
         {
             'action': 'DeleteOld',
             'folder': '{dat_destination}',
+        },
+        {
+            'action': 'Copy',
+            'folder': '{dat_destination}',
+        },
+        {
+            'action': 'SaveToDatabase',
+        },
+    ],
+    '{dat_origin}/Demul': [
+        {
+            'action': 'LoadDatFile',
+            '_class': DemulDat,
+        },
+        {
+            'action': 'DeleteOld',
+            'folder': '{dat_destination}',
+        },
+        {
+            'action': 'Copy',
+            'folder': '{dat_destination}',
+        },
+        {
+            'action': 'SaveToDatabase',
+        },
+    ],
+    '{dat_origin}/PinMAME': [
+        {
+            'action': 'LoadDatFile',
+            '_class': PinMameDat,
+        },
+        {
+            'action': 'DeleteOld',
+            'folder': '{dat_destination}',
+        },
+        {
+            'action': 'Copy',
+            'folder': '{dat_destination}',
+        },
+        {
+            'action': 'SaveToDatabase',
+        },
+    ],
+    '{dat_origin}/FinalBurnNeo': [
+        {
+            'action': 'LoadDatFile',
+            '_class': FinalBurnNeoDat,
+        },
+        {
+            'action': 'DeleteOld',
         },
         {
             'action': 'Copy',
