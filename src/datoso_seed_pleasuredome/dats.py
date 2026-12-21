@@ -39,6 +39,16 @@ def get_version(string: str) -> str | None:
     return None
 
 
+PLACEHOLDER = re.compile(r'^-insert .*-$')
+
+
+def drop_placeholders(header: dict) -> None:
+    """Remove '-insert …-' template values (some dir2dat and Demul headers), so file-name fallbacks apply."""
+    for key, value in list(header.items()):
+        if isinstance(value, str) and PLACEHOLDER.match(value):
+            del header[key]
+
+
 def remove_extra_spaces(string: str) -> str:
     """Remove extra spaces from the dat file."""
     return re.sub(' +', ' ', string)
@@ -75,6 +85,9 @@ class MameDat(XMLDatFile):
     def initial_parse(self) -> list:
         # pylint: disable=R0801
         """Parse the dat file."""
+        drop_placeholders(self.header)
+        if PLACEHOLDER.match(str(self.date or '')):
+            self.date = None
         self.company = 'MAME'
         self.suffix = None
         self.prefix = self.system_type = 'Arcade'
@@ -168,7 +181,6 @@ class KawaksDat(MameDat):
         self.company = 'Kawaks'
 
 
-PLACEHOLDER = re.compile(r'^-insert .*-$')
 DEMUL_VERSION = re.compile(r'(\d+\.\d+)_(\d{2})(\d{2})(\d{2})')
 
 
@@ -178,9 +190,7 @@ class DemulDat(MameDat):
     def initial_parse(self) -> list:
         # pylint: disable=R0801
         """Parse the dat file."""
-        for key, value in list(self.header.items()):
-            if isinstance(value, str) and PLACEHOLDER.match(value):
-                del self.header[key]
+        drop_placeholders(self.header)
         if match := DEMUL_VERSION.search(Path(self.file).stem):
             version, year, month, day = match.groups()
             self.header['version'] = f'{version}_{year}{month}{day}'
