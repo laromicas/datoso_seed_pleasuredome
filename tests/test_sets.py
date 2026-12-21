@@ -67,6 +67,16 @@ def test_demul_naming_ignores_placeholders(tmp_path):
     assert (info['version'], info['date']) == ('0.7_180428', '2018-04-28')
 
 
+@pytest.mark.parametrize('folder', ['MAME', 'HBMAME'])
+def test_mame_placeholder_header_uses_the_file_name_version(tmp_path, folder):
+    path = write(tmp_path, f'{folder} 0.289.2 CHDs (merged) (dir2dat).dat', {
+        'name': f'{folder} 0.289.2 CHDs (merged)', 'description': f'{folder} 0.289.2 CHDs (merged)',
+        'version': '-insert version-', 'date': '-insert date-'})
+    info = parsed(MameDat, path)
+    assert info['name'] == f'{folder} CHDs (merged) (dir2dat)'  # stable across releases: one record
+    assert (info['version'], info['date']) == ('0.289.2', None)
+
+
 def test_pinmame_naming(tmp_path):
     path = write(tmp_path, 'PinMAME 3.6.0-1227 ROMs (split).xml', {
         'name': 'PinMAME ROMs (split)', 'description': 'PinMAME ROMs (split)', 'version': '3.6.0-1227',
