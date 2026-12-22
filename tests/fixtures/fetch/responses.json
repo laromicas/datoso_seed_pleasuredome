@@ -1,0 +1,224 @@
+{
+ "seed": "pleasuredome",
+ "captured": "2026-12-22",
+ "notes": "Each set's index page with up to two active links. A link with a local backup zip of the same name is served by that zip, rebuilt with its first DATs cut; the other sets (no local copy) get one synthetic zip whose DAT header comes from the file name.",
+ "responses": [
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/mame/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-45e7\""
+   },
+   "body": "files/MAME.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/mame/MAME%20-%20Update%20ROMs%20(v0.288%20to%20v0.289).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"188e15773d6730a4ee885bd6346a1b664b145661b86c41e383f4c268d30e15e2\""
+   },
+   "body": "files/MAME/MAME - Update ROMs (v0.288 to v0.289).zip"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/mame/MAME%20-%20Update%20CHDs%20(v0.287%20to%20v0.288).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"784c22c6d0163e9c8ef1f47627f2d58db8d26985ccdaa550935a9168b103c940\""
+   },
+   "body": "files/MAME/MAME - Update CHDs (v0.287 to v0.288).zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/mame/mame-reference-sets/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-340d\""
+   },
+   "body": "files/Reference.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/mame/mame-reference-sets/MAME%20Reference%20Sets%20Samples.zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"03ca4fd1fd485d439ce22d3057df185158918f8571ec1285f254eeea3f9c6910\""
+   },
+   "body": "files/Reference/MAME Reference Sets Samples.zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/nonmame/hbmame/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-337b\""
+   },
+   "body": "files/HBMAME.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/hbmame/HBMAME%20-%20Update%20ROMs%20(v0.289.6%20to%20v0.289.8).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"2194d6919c57da53a58858850c3bee84c8a18c45c3e114412e472f661d164b96\""
+   },
+   "body": "files/HBMAME/HBMAME - Update ROMs (v0.289.6 to v0.289.8).zip"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/hbmame/HBMAME%20-%20Update%20CHDs%20(v0.289.4%20to%20v0.289.6).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"4cdca33b2febc656e0aaf599b678e36d03ebcd557d7bbe8f8b0be1d6c1a45cee\""
+   },
+   "body": "files/HBMAME/HBMAME - Update CHDs (v0.289.4 to v0.289.6).zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/nonmame/fruitmachines/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-118c\""
+   },
+   "body": "files/FruitMachines.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/fruitmachines/FruitMachines-20261123.zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"dd6599c3c49ee7237dc86274bd7dd098680d805b2dd1bbd70a74a1f5a040749f\""
+   },
+   "body": "files/FruitMachines/FruitMachines-20261123.zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/nonmame/demul/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-12d6\""
+   },
+   "body": "files/Demul.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/demul/Demul%200.7_180428%20ROMs%20(split).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"9557cf0a57d68bb1d5d995a5e93307981e88b69d3046295b0a2a2a77639bf20f\""
+   },
+   "body": "files/Demul/Demul 0.7_180428 ROMs (split).zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/nonmame/fbneo/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-1503\""
+   },
+   "body": "files/FinalBurnNeo.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/fbneo/FBNeo%201.0.0.2%20ROMs%20(split).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"6d27356ddad71d5baff7e6b6944b96b3add6b93835df145d95e4ee273c004a79\""
+   },
+   "body": "files/FinalBurnNeo/FBNeo 1.0.0.2 ROMs (split).zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/nonmame/kawaks/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-1146\""
+   },
+   "body": "files/Kawaks.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/kawaks/Kawaks%201.65%20ROMs%20(split).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"332bb359e18098e26aeafc129ac91a2b0906b254dbe88e3de6aa6cf4b3f0f4cd\""
+   },
+   "body": "files/Kawaks/Kawaks 1.65 ROMs (split).zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/nonmame/pinball/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-1333\""
+   },
+   "body": "files/Pinball.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/pinball/Future%20Pinball%20(2026-11-13).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"aacfd8fa7af220f8a4c8b3fb0fdec812ae8e8930f20169819807ce69b34564b5\""
+   },
+   "body": "files/Pinball/Future Pinball (2026-11-13).zip"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/pinball/Visual%20Pinball%20(2026-11-13).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"d457b4b8ccfc99dc467610e4596b6edf9a154bceda08a95ca7ccdae4cab0269e\""
+   },
+   "body": "files/Pinball/Visual Pinball (2026-11-13).zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/nonmame/pinmame/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-11e7\""
+   },
+   "body": "files/PinMAME.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/pinmame/PinMAME%203.6.0-1227%20ROMs%20(split).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"f612dfca269d944ab9ab3b233ea3bf2edca44d1565d1b3e6e97d8d36bca7a07e\""
+   },
+   "body": "files/PinMAME/PinMAME 3.6.0-1227 ROMs (split).zip"
+  },
+  {
+   "url": "https://pleasuredome.github.io/pleasuredome/nonmame/raine/index.html",
+   "status": 200,
+   "headers": {
+    "Content-Type": "text/html; charset=utf-8",
+    "Last-Modified": "Fri, 18 Dec 2026 14:34:19 GMT",
+    "ETag": "\"6b25446b-114d\""
+   },
+   "body": "files/Raine.html"
+  },
+  {
+   "url": "https://github.com/pleasuredome/pleasuredome/raw/gh-pages/nonmame/raine/Raine%200.97.5%20ROMs%20(split).zip",
+   "status": 200,
+   "headers": {
+    "Content-Type": "application/zip",
+    "ETag": "\"4be02aca5483bc4f95f4487cc00450331dbfe4e1d9a039759cb67db72222bf6c\""
+   },
+   "body": "files/Raine/Raine 0.97.5 ROMs (split).zip"
+  }
+ ]
+}
