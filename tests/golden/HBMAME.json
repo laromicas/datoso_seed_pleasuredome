@@ -175,43 +175,6 @@
     "path": "Arcade/HBMAME/HBMAME Rollback ROMs",
     "target": "Arcade/HBMAME/HBMAME Rollback ROMs/HBMAME 0.289.8 Rollback ROMs.dat"
    }
-  },
-  {
-   "file": "HBMAME 0.289.8 Software List ROMs (merged)",
-   "kind": "folder",
-   "class": "HomeBrewMameDirDat",
-   "header": {
-    "name": "HBMAME 0.289.8 Software List ROMs (merged)",
-    "description": "/mnt/d/ROMVault/DownloadedDats/pleasuredome/dats/HBMAME/HBMAME 0.289.8 Software List ROMs (merged)"
-   },
-   "name": "HBMAME Software List ROMs (merged)",
-   "seed": "pleasuredome",
-   "date": null,
-   "version": "0.289.8",
-   "expected": {
-    "path": "Arcade/HBMAME",
-    "target": "Arcade/HBMAME/HBMAME Software List ROMs (merged)"
-   },
-   "members": [
-    {
-     "file": "mvs_quik.xml",
-     "header": {
-      "name": "mvs_quik",
-      "description": "MultiMVS quickload",
-      "version": "0.245.31",
-      "author": "Pleasuredome"
-     }
-    },
-    {
-     "file": "neo_quik.xml",
-     "header": {
-      "name": "neo_quik",
-      "description": "NeoSD quickload",
-      "version": "0.245.31",
-      "author": "Pleasuredome"
-     }
-    }
-   ]
   }
  ]
 }
