@@ -1,4 +1,4 @@
-"""The 2.0 definition of the seed (datoso 2 uses it from phase 8 of the overhaul; until then the 1.x modules)."""
+"""The definition of the seed."""
 import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -36,7 +36,6 @@ SETS = {  # its name in the settings: (folder, page)
 }
 DEFAULT_SETS = 'mame,hbmame,fruitmachines'
 FOLDERS = 'folders'  # sub-folder of a set with its zips of many DATs, each one a folder DAT
-WORKERS = 10
 
 VERSION = re.compile(r'0\.\d+(?:\.\d+)*')
 PLACEHOLDER = re.compile(r'^-insert .*-$')  # template values of dir2dat
@@ -166,7 +165,7 @@ def _fetch_set(ctx: FetchContext, one: str) -> None:
             return ctx.download(link, group=folder)
         except DownloadError as exc:
             return exc
-    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+    with ThreadPoolExecutor(max_workers=ctx.workers) as pool:
         files = list(pool.map(download, links))
     errors = [file for file in files if isinstance(file, DownloadError)]
     good = [file for file in files if not isinstance(file, DownloadError)]
