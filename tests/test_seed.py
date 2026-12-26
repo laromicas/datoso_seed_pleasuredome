@@ -4,10 +4,11 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from datoso.domain.rules import matches
 from datoso.seed import DatInfo
 from datoso.testing import check_definition, golden, name_info, run_offline
 
-from datoso_seed_pleasuredome.seed import SEED, SETS, SITE, wanted
+from datoso_seed_pleasuredome.seed import SEED, SITE, wanted
 
 TESTS = Path(__file__).parent
 
@@ -21,7 +22,7 @@ def test_golden(update_golden):
 
 
 def test_run(tmp_path):
-    run = run_offline(SEED, TESTS / 'fixtures' / 'fetch', tmp_path, {('PLEASUREDOME', 'download'): ','.join(SETS)})
+    run = run_offline(SEED, TESTS / 'fixtures' / 'fetch', tmp_path, {('PLEASUREDOME', 'download'): 'all'})
     assert (run.fetched.result, run.processed.exit_code) == ('ok', 0)
     assert run.placed == [
         'Arcade/Demul/Demul ROMs (split)/Demul 0.7_180428 ROMs (split).xml',
@@ -30,6 +31,7 @@ def test_run(tmp_path):
         'Arcade/Fruit/FruitMachines/Layouts/Fruit Machine Layouts - JPeMu (20080525).dat',
         'Arcade/HBMAME/HBMAME - Update CHDs (v0.289.4 to v0.289.6)/Update/HBMAME - Update CHDs (v0.289.4 to v0.289.6).xml',
         'Arcade/Kawaks/Kawaks 1.65 ROMs (split)/Kawaks 1.65 ROMs (split).xml',
+        'Arcade/MAME Reference Sets/Samples/MAME Reference Sets Samples.xml',
         'Arcade/MAME/MAME - Update CHDs (v0.287 to v0.288)/Update/MAME - Update CHDs (v0.287 to v0.288).xml',
         'Arcade/PinMAME/PinMAME 3.6.0-1227 ROMs (split)/PinMAME 3.6.0-1227 ROMs (split).xml',
         'Arcade/Raine/Raine ROMs (split)/Raine 0.97.5 ROMs (split).xml',
@@ -68,7 +70,29 @@ def test_fruit_machines(file, kind, date):
     assert (place.path, named.date) == (f'Arcade/Fruit/FruitMachines/{kind}', date)
 
 
+def test_every_reference_version_has_its_own_dats():
+    places = {}
+    for version in ('0.37b5', '0.78', '0.106'):
+        named, place = parts('Reference', f'MAME {version} ROMs (non-merged).xml', name='MAME ROMs (non-merged)',
+                             version=version)
+        places[named.name] = place.path
+    assert places == {f'MAME {version} ROMs (non-merged)': f'Arcade/MAME Reference Sets/MAME {version}/ROMs (non-merged)'
+                      for version in ('0.37b5', '0.78', '0.106')}
+    named, place = parts('Reference', 'MAME 0.78 CHDs (merged) (dir2dat).dat', name='MAME CHDs (merged)', version='0.78')
+    assert (named.name, place.path) == ('MAME 0.78 CHDs (merged) (dir2dat)',
+                                        'Arcade/MAME Reference Sets/MAME 0.78/CHDs (merged) (dir2dat)')
+
+
+def test_fbneo_has_the_same_names_in_both_builds():
+    release = parts('FinalBurnNeo', 'arcade.dat', name='FinalBurn Neo - Arcade Games', version='1.0.0.02')
+    debug = parts('FinalBurnNeo', 'arcade.dat', name='arcade')
+    assert (release[0].name, release[1].path) == (debug[0].name, debug[1].path)
+    assert parts('FinalBurnNeo', 'samples.dat', name='samples')[0].name == 'samples'
+
+
 def test_which_zips():
+    names = ('MAME 0.78 CHDs (merged) (dir2dat).zip', 'MAME Reference Sets Samples.zip', 'mame_0.78_listxml.zip')
+    assert [name for name in names if wanted('mame_reference', name, debug=False)] == list(names[:2])
     release, debug = 'FBNeo 1.0.0.2 ROMs (split).zip', 'FBNeo 1.0.0.3 GITb debug ROMs (split).zip'
     names = (release, debug, 'FBNeo 1.0.0.3 GITb debug.zip')  # the last one is the emulator
     assert [name for name in names if wanted('fbneo', name, debug=False)] == [release]
@@ -116,3 +140,13 @@ def test_a_zip_that_fails_does_not_stop_the_others(site):
 @pytest.mark.parametrize('files', [{}, {'MAME 0.289 b.zip': None}])
 def test_a_set_with_nothing_is_a_failed_fetch(site, files):
     assert site(files).fetched.result == 'failed'
+
+
+@pytest.mark.parametrize(('name', 'author', 'source'), [
+    ('MAME ROMs (merged)', 'Pleasuredome', 'MAME'), ('MAME - Update ROMs (v0.288 to v0.289)', '', 'MAME'),
+    ('Raine ROMs (split)', 'Pleasuredome', 'Raine'), ('Kawaks ROMs (split)', 'Pleasuredome', 'Kawaks'),
+    ('MAME', 'Arcade Database', None), ('PinMAME Daily ROMs (merged)', 'DatVault - GordonJ', None)])
+def test_import_rules(name, author, source):
+    rules = sorted(SEED.rules, key=lambda rule: rule.get('priority', 50), reverse=True)
+    found = next((rule['source'] for rule in rules if matches(rule, {'name': name, 'author': author})), None)
+    assert found == source
