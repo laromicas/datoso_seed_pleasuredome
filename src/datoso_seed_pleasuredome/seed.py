@@ -25,6 +25,7 @@ from datoso_seed_pleasuredome import __description__, __version__
 SITE = 'https://pleasuredome.github.io/pleasuredome'
 SETS = {  # its name in the settings: (folder, page)
     'mame': ('MAME', 'mame'),
+    'mame_reference': ('Reference', 'mame/mame-reference-sets'),
     'hbmame': ('HBMAME', 'nonmame/hbmame'),
     'fruitmachines': ('FruitMachines', 'nonmame/fruitmachines'),
     'demul': ('Demul', 'nonmame/demul'),
@@ -35,6 +36,7 @@ SETS = {  # its name in the settings: (folder, page)
     'raine': ('Raine', 'nonmame/raine'),
 }
 DEFAULT_SETS = 'mame,hbmame,fruitmachines'
+ALL = 'all'
 FOLDERS = 'folders'  # sub-folder of a set with its zips of many DATs, each one a folder DAT
 
 VERSION = re.compile(r'0\.\d+(?:\.\d+)*')
@@ -42,6 +44,16 @@ PLACEHOLDER = re.compile(r'^-insert .*-$')  # template values of dir2dat
 DEMUL_VERSION = re.compile(r'(\d+\.\d+)_(\d{2})(\d{2})(\d{2})')
 FRUIT_DATE = re.compile(r'\s*\((\d{8})\)$')
 PINBALLS = ('Future Pinball', 'Visual Pinball')
+REFERENCE = re.compile(r'MAME (0\.\w+) (.+)')
+REFERENCES = ('0.37b5', '0.78', '0.94', '0.106', '0.139', '0.160', '0.174')  # only to import DATs
+FBNEO = 'FinalBurn Neo - '
+FBNEO_NAMES = {  # the files of the debug build, whose headers only have this short name: the names of the release
+    'arcade': 'Arcade Games', 'astrocade': 'Astrocade Home Computer Games', 'channelf': 'Fairchild Channel F Games',
+    'coleco': 'ColecoVision Games', 'fds': 'FDS Games', 'gamegear': 'Game Gear Games', 'gba': 'GBA Games',
+    'megadrive': 'Megadrive Games', 'msx': 'MSX 1 Games', 'nes': 'NES Games', 'ngp': 'Neo Geo Pocket Games',
+    'pce': 'PC-Engine Games', 'sg1000': 'Sega SG-1000 Games', 'sgx': 'SuprGrafx Games', 'sms': 'Master System Games',
+    'snes': 'SNES Games', 'spectrum': 'ZX Spectrum Games', 'tg16': 'TurboGrafx 16 Games',
+}
 FRUIT_KINDS = ('Layouts', 'MPU5 Hexfiles', 'Snapshots', 'Rollback', 'SWP Machine Roms')
 
 
@@ -80,6 +92,15 @@ def name_folder_as(system: str) -> Callable[[DatInfo, NameContext], NameParts]:
     return name
 
 
+def name_reference(dat: DatInfo, _ctx: NameContext) -> NameParts:
+    """Name a DAT of an old MAME version after its file: every version has its own DATs, and none replaces another."""
+    file = dat.file.stem
+    found = REFERENCE.fullmatch(file)
+    system, kind = (f'MAME {found[1]}', found[2]) if found else (file.removeprefix('MAME Reference Sets '), None)
+    return NameParts(company='MAME Reference Sets', system=system, system_type='Arcade',
+                     suffixes=(kind,) if kind else (), name=file, version=found[1] if found else None)
+
+
 def name_pinball(dat: DatInfo, _ctx: NameContext) -> NameParts:
     """Name a pinball DAT: ``Pinball/<program>/<name without the date>``."""
     title = (dat.name or '').split('(')[0].strip()
@@ -89,7 +110,8 @@ def name_pinball(dat: DatInfo, _ctx: NameContext) -> NameParts:
 
 def name_fbneo(dat: DatInfo, _ctx: NameContext) -> NameParts:
     """Name an FBNeo DAT, in the same place as the seed fbneo: the file has FBNeo's short name of the system."""
-    return NameParts(prefix='Emulators', company='FinalBurnNeo/roms', system=dat.file.stem,
+    name = FBNEO + FBNEO_NAMES[dat.name] if dat.name in FBNEO_NAMES else dat.name
+    return NameParts(prefix='Emulators', company='FinalBurnNeo/roms', system=dat.file.stem, name=name,
                      version=dat.header.get('version'))
 
 
@@ -127,6 +149,8 @@ def wanted(one: str, name: str, *, debug: bool) -> bool:
     """Whether a zip of a set is downloaded."""
     if one == 'demul':
         return 'dir2dat' not in name
+    if one == 'mame_reference':  # the others are the raw output of the emulators
+        return name.startswith('MAME ')
     if one == 'fbneo':  # the others are the emulator
         return name.endswith('ROMs (split).zip') and ('debug' in name) == debug
     return True
@@ -135,9 +159,9 @@ def wanted(one: str, name: str, *, debug: bool) -> bool:
 def fetch(ctx: FetchContext) -> None:
     """Download the zips of the selected sets."""
     chosen = [one.strip() for one in (ctx.settings.get('download') or DEFAULT_SETS).split(',')]
-    if unknown := [one for one in chosen if one and one not in SETS]:
+    if unknown := [one for one in chosen if one and one not in (*SETS, ALL)]:
         ctx.log.warning('There is no set %s', ', '.join(unknown))
-    chosen = [one for one in SETS if one in chosen]
+    chosen = [one for one in SETS if one in chosen or ALL in chosen]
     if not chosen:
         msg = f'PLEASUREDOME.download has none of the sets: {", ".join(SETS)}'
         raise SeedFetchError(msg)
@@ -197,6 +221,7 @@ SEED = SeedDefinition(
     sources=(
         Source('MAME', name_as('MAME')),
         Source(f'MAME/{FOLDERS}', name_folder_as('MAME'), kind='folder'),
+        Source('Reference', name_reference),
         Source('HBMAME', name_as('HBMAME')),
         Source(f'HBMAME/{FOLDERS}', name_folder_as('HBMAME'), kind='folder'),
         Source('FruitMachines', name_fruit),
@@ -210,14 +235,19 @@ SEED = SeedDefinition(
     rules=(
         _rule('PinMAME', 'PinMAME', ('name', 'starts_with', 'PinMAME'), ('author', 'eq', 'Pleasuredome'), priority=70),
         _rule('HBMAME', 'HBMAME', ('name', 'contains', 'HBMAME'), priority=70),
-        _rule('MAME', 'MAME', ('name', 'contains', 'MAME')),
+        _rule('MAME', 'MAME', ('name', 'starts_with', 'MAME ')),
+        _rule('MAME Reference Sets', 'Reference', ('name', 'starts_with', 'MAME Reference Sets'), priority=70),
+        *(_rule(f'MAME {version}', 'Reference', ('name', 'starts_with', 'MAME '), ('version', 'eq', version),
+                priority=70) for version in REFERENCES),
         _rule('Demul', 'Demul', ('name', 'starts_with', 'Demul ')),
+        *(_rule(one, one, ('name', 'starts_with', f'{one} '), ('author', 'eq', 'Pleasuredome'))
+          for one in ('Kawaks', 'Raine')),
         *(_rule(text, 'FruitMachines', ('name', 'contains', text))
           for text in ('Fruit Machine', 'FruitMachine', 'SWP Machine')),
         *(_rule(text, 'Pinball', ('name', 'starts_with', text), priority=70) for text in PINBALLS),
     ),
     options=(
-        SeedOption('-do', '--download', kind=list, choices=tuple(SETS), config='download',
+        SeedOption('-do', '--download', kind=list, choices=(*SETS, ALL), config='download',
                    help='Download the specified sets'),
         SeedOption('--fbneo-set', choices=('release', 'debug'), config='fbneo_set',
                    help='FBNeo DATs to download with -do fbneo: the release or the (newer) debug build'),

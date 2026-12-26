@@ -14,6 +14,7 @@ The sets published on pleasuredome.github.io, picked with `-do/--download` (conf
 | Set | DatRoot |
 |---|---|
 | `mame` | `Arcade/MAME/…` (ROMs, CHDs, Software Lists, EXTRAs) |
+| `mame_reference` | `Arcade/MAME Reference Sets/<version>/…`: old MAME versions that other emulators use (0.37b5, 0.78, 0.94, 0.106, 0.139, 0.160, 0.174) |
 | `hbmame` | `Arcade/HBMAME/…` |
 | `fruitmachines` | fruit machines (XML and ClrMamePro DATs) |
 | `demul`, `pinmame`, `raine`, `kawaks` | `Arcade/Demul/…`, `Arcade/PinMAME/…`, `Arcade/Raine/…`, `Arcade/Kawaks/…` |
@@ -41,7 +42,7 @@ datoso pleasuredome -f -p -do mame,demul,pinmame  # pick the sets for this run
 datoso pleasuredome -h                           # every option
 ```
 
-Options apply to that run; make one permanent with e.g. `datoso config --set PLEASUREDOME.download mame,demul`.
+Options apply to that run; `-do all` takes every set. Make one permanent with e.g. `datoso config --set PLEASUREDOME.download mame,demul`.
 See [Datoso](https://github.com/laromicas/datoso) for configuration and the other commands.
 
 ## Contributing
