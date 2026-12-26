@@ -2,13 +2,14 @@
 import json
 import zipfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from datoso.domain.rules import matches
 from datoso.seed import DatInfo
 from datoso.testing import check_definition, golden, name_info, run_offline
 
-from datoso_seed_pleasuredome.seed import SEED, SITE, wanted
+from datoso_seed_pleasuredome.seed import SEED, SITE, SOURCES, sources, wanted
 
 TESTS = Path(__file__).parent
 
@@ -117,6 +118,26 @@ def site(tmp_path):
         (folder / 'responses.json').write_text(json.dumps({'responses': answers}))
         return run_offline(SEED, folder, tmp_path, {('PLEASUREDOME', 'download'): 'mame, other'})
     return site
+
+
+def test_only_the_chosen_sets_are_processed(site, tmp_path):
+    """What was downloaded before for another set stays, and is not processed."""
+    first = site({'MAME 0.289 a.zip': 'MAME 0.289 a.xml'})
+    dats = next(path for path in tmp_path.rglob('dats') if (path / 'MAME').is_dir())
+    (dats / 'Reference').mkdir()
+    old = dats / 'Reference/MAME 0.78 ROMs (merged).xml'
+    old.write_text(XML.format(name='MAME ROMs (merged)'))
+    second = site({'MAME 0.289 a.zip': 'MAME 0.289 a.xml'})
+    assert (second.placed, old.is_file()) == (first.placed, True)
+
+
+def test_the_sources_follow_the_settings():
+    def processed(download):
+        settings = SimpleNamespace(get=lambda _key: download)
+        return {source.folder for source in sources(settings) if source.process}
+    assert processed(None) == {'MAME', 'MAME/folders', 'HBMAME', 'HBMAME/folders', 'FruitMachines'}
+    assert processed('mame_reference, raine') == {'Reference', 'Raine'}
+    assert processed('all') == {source.folder for source in SOURCES}
 
 
 XML = ('<?xml version="1.0"?>\n<datafile>\n<header>\n<name>{name}</name>\n</header>\n'
