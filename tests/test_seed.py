@@ -30,6 +30,7 @@ def test_run(tmp_path):
         'Arcade/Fruit/FruitMachines/Layouts/Fruit Machine Layouts - JPeMu (20080525).dat',
         'Arcade/HBMAME/HBMAME - Update CHDs (v0.289.4 to v0.289.6)/Update/HBMAME - Update CHDs (v0.289.4 to v0.289.6).xml',
         'Arcade/Kawaks/Kawaks 1.65 ROMs (split)/Kawaks 1.65 ROMs (split).xml',
+        'Arcade/MAME Reference Sets/Samples/MAME Reference Sets Samples.xml',
         'Arcade/MAME/MAME - Update CHDs (v0.287 to v0.288)/Update/MAME - Update CHDs (v0.287 to v0.288).xml',
         'Arcade/PinMAME/PinMAME 3.6.0-1227 ROMs (split)/PinMAME 3.6.0-1227 ROMs (split).xml',
         'Arcade/Raine/Raine ROMs (split)/Raine 0.97.5 ROMs (split).xml',
@@ -68,7 +69,29 @@ def test_fruit_machines(file, kind, date):
     assert (place.path, named.date) == (f'Arcade/Fruit/FruitMachines/{kind}', date)
 
 
+def test_every_reference_version_has_its_own_dats():
+    places = {}
+    for version in ('0.37b5', '0.78', '0.106'):
+        named, place = parts('Reference', f'MAME {version} ROMs (non-merged).xml', name='MAME ROMs (non-merged)',
+                             version=version)
+        places[named.name] = place.path
+    assert places == {f'MAME {version} ROMs (non-merged)': f'Arcade/MAME Reference Sets/MAME {version}/ROMs (non-merged)'
+                      for version in ('0.37b5', '0.78', '0.106')}
+    named, place = parts('Reference', 'MAME 0.78 CHDs (merged) (dir2dat).dat', name='MAME CHDs (merged)', version='0.78')
+    assert (named.name, place.path) == ('MAME 0.78 CHDs (merged) (dir2dat)',
+                                        'Arcade/MAME Reference Sets/MAME 0.78/CHDs (merged) (dir2dat)')
+
+
+def test_fbneo_has_the_same_names_in_both_builds():
+    release = parts('FinalBurnNeo', 'arcade.dat', name='FinalBurn Neo - Arcade Games', version='1.0.0.02')
+    debug = parts('FinalBurnNeo', 'arcade.dat', name='arcade')
+    assert (release[0].name, release[1].path) == (debug[0].name, debug[1].path)
+    assert parts('FinalBurnNeo', 'samples.dat', name='samples')[0].name == 'samples'
+
+
 def test_which_zips():
+    names = ('MAME 0.78 CHDs (merged) (dir2dat).zip', 'MAME Reference Sets Samples.zip', 'mame_0.78_listxml.zip')
+    assert [name for name in names if wanted('mame_reference', name, debug=False)] == list(names[:2])
     release, debug = 'FBNeo 1.0.0.2 ROMs (split).zip', 'FBNeo 1.0.0.3 GITb debug ROMs (split).zip'
     names = (release, debug, 'FBNeo 1.0.0.3 GITb debug.zip')  # the last one is the emulator
     assert [name for name in names if wanted('fbneo', name, debug=False)] == [release]

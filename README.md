@@ -14,6 +14,7 @@ The sets published on pleasuredome.github.io, picked with `-do/--download` (conf
 | Set | DatRoot |
 |---|---|
 | `mame` | `Arcade/MAME/…` (ROMs, CHDs, Software Lists, EXTRAs) |
+| `mame_reference` | `Arcade/MAME Reference Sets/<version>/…`: old MAME versions that other emulators use (0.37b5, 0.78, 0.94, 0.106, 0.139, 0.160, 0.174) |
 | `hbmame` | `Arcade/HBMAME/…` |
 | `fruitmachines` | fruit machines (XML and ClrMamePro DATs) |
 | `demul`, `pinmame`, `raine`, `kawaks` | `Arcade/Demul/…`, `Arcade/PinMAME/…`, `Arcade/Raine/…`, `Arcade/Kawaks/…` |
