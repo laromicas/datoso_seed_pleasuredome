@@ -42,7 +42,7 @@ datoso pleasuredome -f -p -do mame,demul,pinmame  # pick the sets for this run
 datoso pleasuredome -h                           # every option
 ```
 
-Options apply to that run; make one permanent with e.g. `datoso config --set PLEASUREDOME.download mame,demul`.
+Options apply to that run; `-do all` takes every set. Make one permanent with e.g. `datoso config --set PLEASUREDOME.download mame,demul`.
 See [Datoso](https://github.com/laromicas/datoso) for configuration and the other commands.
 
 ## Contributing

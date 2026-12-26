@@ -7,7 +7,7 @@ import pytest
 from datoso.seed import DatInfo
 from datoso.testing import check_definition, golden, name_info, run_offline
 
-from datoso_seed_pleasuredome.seed import SEED, SETS, SITE, wanted
+from datoso_seed_pleasuredome.seed import SEED, SITE, wanted
 
 TESTS = Path(__file__).parent
 
@@ -21,7 +21,7 @@ def test_golden(update_golden):
 
 
 def test_run(tmp_path):
-    run = run_offline(SEED, TESTS / 'fixtures' / 'fetch', tmp_path, {('PLEASUREDOME', 'download'): ','.join(SETS)})
+    run = run_offline(SEED, TESTS / 'fixtures' / 'fetch', tmp_path, {('PLEASUREDOME', 'download'): 'all'})
     assert (run.fetched.result, run.processed.exit_code) == ('ok', 0)
     assert run.placed == [
         'Arcade/Demul/Demul ROMs (split)/Demul 0.7_180428 ROMs (split).xml',

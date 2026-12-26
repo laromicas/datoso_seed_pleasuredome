@@ -36,6 +36,7 @@ SETS = {  # its name in the settings: (folder, page)
     'raine': ('Raine', 'nonmame/raine'),
 }
 DEFAULT_SETS = 'mame,hbmame,fruitmachines'
+ALL = 'all'
 FOLDERS = 'folders'  # sub-folder of a set with its zips of many DATs, each one a folder DAT
 
 VERSION = re.compile(r'0\.\d+(?:\.\d+)*')
@@ -158,9 +159,9 @@ def wanted(one: str, name: str, *, debug: bool) -> bool:
 def fetch(ctx: FetchContext) -> None:
     """Download the zips of the selected sets."""
     chosen = [one.strip() for one in (ctx.settings.get('download') or DEFAULT_SETS).split(',')]
-    if unknown := [one for one in chosen if one and one not in SETS]:
+    if unknown := [one for one in chosen if one and one not in (*SETS, ALL)]:
         ctx.log.warning('There is no set %s', ', '.join(unknown))
-    chosen = [one for one in SETS if one in chosen]
+    chosen = [one for one in SETS if one in chosen or ALL in chosen]
     if not chosen:
         msg = f'PLEASUREDOME.download has none of the sets: {", ".join(SETS)}'
         raise SeedFetchError(msg)
@@ -244,7 +245,7 @@ SEED = SeedDefinition(
         *(_rule(text, 'Pinball', ('name', 'starts_with', text), priority=70) for text in PINBALLS),
     ),
     options=(
-        SeedOption('-do', '--download', kind=list, choices=tuple(SETS), config='download',
+        SeedOption('-do', '--download', kind=list, choices=(*SETS, ALL), config='download',
                    help='Download the specified sets'),
         SeedOption('--fbneo-set', choices=('release', 'debug'), config='fbneo_set',
                    help='FBNeo DATs to download with -do fbneo: the release or the (newer) debug build'),
