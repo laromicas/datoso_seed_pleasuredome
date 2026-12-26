@@ -235,11 +235,13 @@ SEED = SeedDefinition(
     rules=(
         _rule('PinMAME', 'PinMAME', ('name', 'starts_with', 'PinMAME'), ('author', 'eq', 'Pleasuredome'), priority=70),
         _rule('HBMAME', 'HBMAME', ('name', 'contains', 'HBMAME'), priority=70),
-        _rule('MAME', 'MAME', ('name', 'contains', 'MAME')),
+        _rule('MAME', 'MAME', ('name', 'starts_with', 'MAME ')),
         _rule('MAME Reference Sets', 'Reference', ('name', 'starts_with', 'MAME Reference Sets'), priority=70),
         *(_rule(f'MAME {version}', 'Reference', ('name', 'starts_with', 'MAME '), ('version', 'eq', version),
                 priority=70) for version in REFERENCES),
         _rule('Demul', 'Demul', ('name', 'starts_with', 'Demul ')),
+        *(_rule(one, one, ('name', 'starts_with', f'{one} '), ('author', 'eq', 'Pleasuredome'))
+          for one in ('Kawaks', 'Raine')),
         *(_rule(text, 'FruitMachines', ('name', 'contains', text))
           for text in ('Fruit Machine', 'FruitMachine', 'SWP Machine')),
         *(_rule(text, 'Pinball', ('name', 'starts_with', text), priority=70) for text in PINBALLS),

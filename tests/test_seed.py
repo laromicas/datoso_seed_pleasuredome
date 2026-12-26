@@ -4,6 +4,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from datoso.domain.rules import matches
 from datoso.seed import DatInfo
 from datoso.testing import check_definition, golden, name_info, run_offline
 
@@ -139,3 +140,13 @@ def test_a_zip_that_fails_does_not_stop_the_others(site):
 @pytest.mark.parametrize('files', [{}, {'MAME 0.289 b.zip': None}])
 def test_a_set_with_nothing_is_a_failed_fetch(site, files):
     assert site(files).fetched.result == 'failed'
+
+
+@pytest.mark.parametrize(('name', 'author', 'source'), [
+    ('MAME ROMs (merged)', 'Pleasuredome', 'MAME'), ('MAME - Update ROMs (v0.288 to v0.289)', '', 'MAME'),
+    ('Raine ROMs (split)', 'Pleasuredome', 'Raine'), ('Kawaks ROMs (split)', 'Pleasuredome', 'Kawaks'),
+    ('MAME', 'Arcade Database', None), ('PinMAME Daily ROMs (merged)', 'DatVault - GordonJ', None)])
+def test_import_rules(name, author, source):
+    rules = sorted(SEED.rules, key=lambda rule: rule.get('priority', 50), reverse=True)
+    found = next((rule['source'] for rule in rules if matches(rule, {'name': name, 'author': author})), None)
+    assert found == source
