@@ -2,6 +2,7 @@
 import re
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin
@@ -15,6 +16,7 @@ from datoso.seed import (
     SeedDefinition,
     SeedFetchError,
     SeedOption,
+    SeedSettings,
     Source,
     last_group,
     remove_extra_spaces,
@@ -158,14 +160,14 @@ def wanted(one: str, name: str, *, debug: bool) -> bool:
 
 def fetch(ctx: FetchContext) -> None:
     """Download the zips of the selected sets."""
-    chosen = [one.strip() for one in (ctx.settings.get('download') or DEFAULT_SETS).split(',')]
-    if unknown := [one for one in chosen if one and one not in (*SETS, ALL)]:
+    names = [one.strip() for one in (ctx.settings.get('download') or DEFAULT_SETS).split(',')]
+    if unknown := [one for one in names if one and one not in (*SETS, ALL)]:
         ctx.log.warning('There is no set %s', ', '.join(unknown))
-    chosen = [one for one in SETS if one in chosen or ALL in chosen]
-    if not chosen:
+    sets = chosen(ctx.settings)
+    if not sets:
         msg = f'PLEASUREDOME.download has none of the sets: {", ".join(SETS)}'
         raise SeedFetchError(msg)
-    for one in chosen:
+    for one in sets:
         folder, _ = SETS[one]
         ctx.covered(folder)
         try:
@@ -210,6 +212,34 @@ def _is_folder(one: str, file: str) -> bool:
     return one in ('mame', 'hbmame') and (('Software List' in file and 'dir2dat' not in file) or 'EXTRA' in file)
 
 
+SOURCES = (
+    Source('MAME', name_as('MAME')),
+    Source(f'MAME/{FOLDERS}', name_folder_as('MAME'), kind='folder'),
+    Source('Reference', name_reference),
+    Source('HBMAME', name_as('HBMAME')),
+    Source(f'HBMAME/{FOLDERS}', name_folder_as('HBMAME'), kind='folder'),
+    Source('FruitMachines', name_fruit),
+    Source('Demul', name_as('Demul')),
+    Source('FinalBurnNeo', name_fbneo),
+    Source('Kawaks', name_as('Kawaks')),
+    Source('Pinball', name_pinball),
+    Source('PinMAME', name_as('PinMAME')),
+    Source('Raine', name_as('Raine')),
+)
+
+
+def chosen(settings: SeedSettings) -> list[str]:
+    """Return the sets of ``PLEASUREDOME.download``."""
+    names = {one.strip() for one in (settings.get('download') or DEFAULT_SETS).split(',')}
+    return [one for one in SETS if one in names or ALL in names]
+
+
+def sources(settings: SeedSettings) -> tuple[Source, ...]:
+    """Return the sources; the sets that the user did not choose are not processed."""
+    folders = {SETS[one][0] for one in chosen(settings)}
+    return tuple(replace(source, process=source.folder.split('/')[0] in folders) for source in SOURCES)
+
+
 def _rule(name: str, source: str, *conditions: tuple[str, str, str], priority: int = 50) -> dict:
     return {'name': name, 'priority': priority, 'source': source,
             'rules': [{'key': key, 'operator': operator, 'value': value} for key, operator, value in conditions]}
@@ -218,20 +248,7 @@ def _rule(name: str, source: str, *conditions: tuple[str, str, str], priority: i
 SEED = SeedDefinition(
     name='pleasuredome', prefix='pleasuredome', description=__description__, version=__version__,
     fetch=fetch,
-    sources=(
-        Source('MAME', name_as('MAME')),
-        Source(f'MAME/{FOLDERS}', name_folder_as('MAME'), kind='folder'),
-        Source('Reference', name_reference),
-        Source('HBMAME', name_as('HBMAME')),
-        Source(f'HBMAME/{FOLDERS}', name_folder_as('HBMAME'), kind='folder'),
-        Source('FruitMachines', name_fruit),
-        Source('Demul', name_as('Demul')),
-        Source('FinalBurnNeo', name_fbneo),
-        Source('Kawaks', name_as('Kawaks')),
-        Source('Pinball', name_pinball),
-        Source('PinMAME', name_as('PinMAME')),
-        Source('Raine', name_as('Raine')),
-    ),
+    sources=sources,
     rules=(
         _rule('PinMAME', 'PinMAME', ('name', 'starts_with', 'PinMAME'), ('author', 'eq', 'Pleasuredome'), priority=70),
         _rule('HBMAME', 'HBMAME', ('name', 'contains', 'HBMAME'), priority=70),
@@ -248,7 +265,7 @@ SEED = SeedDefinition(
     ),
     options=(
         SeedOption('-do', '--download', kind=list, choices=(*SETS, ALL), config='download',
-                   help='Download the specified sets'),
+                   help='Sets to download and process'),
         SeedOption('--fbneo-set', choices=('release', 'debug'), config='fbneo_set',
                    help='FBNeo DATs to download with -do fbneo: the release or the (newer) debug build'),
     ),
